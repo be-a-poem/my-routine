@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#7c3aff">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>나의 하루 루틴</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f3f8;
+    --surface: #ffffff;
+    --border: rgba(0,0,0,0.07);
+    --border2: rgba(0,0,0,0.11);
+    --accent: #7c3aff;
+    --accent-bg: rgba(124,58,255,0.08);
+    --accent-border: rgba(124,58,255,0.28);
+    --accent-glow: 0 0 14px rgba(124,58,255,0.18);
+    --neon-green: #00d4b4;
+    --text: #18161f;
+    --sub: #6b6880;
+    --hint: #a09db8;
+    --danger: #e53e3e;
+    --eng-bg: rgba(0,212,180,0.1); --eng-text: #00967f; --eng-border: rgba(0,212,180,0.3);
+    --body-bg: rgba(124,58,255,0.08); --body-text: #6428d6; --body-border: rgba(124,58,255,0.25);
+    --mind-bg: rgba(255,60,172,0.08); --mind-text: #cc1e87; --mind-border: rgba(255,60,172,0.22);
+    --phone-bg: rgba(255,80,80,0.08); --phone-text: #d63a3a; --phone-border: rgba(255,80,80,0.22);
+    --free-bg: rgba(0,0,0,0.05); --free-text: #888; --free-border: rgba(0,0,0,0.1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Noto Sans KR', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 120px; }
+
+  /* header */
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(244,243,248,0.92);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border-bottom: 0.5px solid var(--border2);
+    padding: 48px 20px 14px;
+  }
+  .header-row { display: flex; align-items: flex-end; justify-content: space-between; }
+  .header-left {}
+  .header-label { font-size: 11px; color: var(--hint); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 3px; }
+  .header-title { font-size: 22px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; }
+  .header-right { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .neon-pip { width: 8px; height: 8px; border-radius: 50%; background: var(--neon-green); box-shadow: 0 0 8px var(--neon-green), 0 0 18px rgba(0,212,180,0.45); }
+
+  .edit-toggle {
+    font-size: 12px; font-family: 'Noto Sans KR', sans-serif;
+    padding: 5px 13px; border-radius: 99px;
+    border: 0.5px solid var(--accent-border);
+    background: var(--accent-bg); color: var(--accent);
+    cursor: pointer; font-weight: 500; transition: all 0.18s;
+  }
+  .edit-toggle.on {
+    background: var(--accent); color: #fff;
+    box-shadow: 0 2px 10px rgba(124,58,255,0.3);
+  }
+
+  /* tabs */
+  .tab-wrap {
+    position: sticky; top: 100px; z-index: 19;
+    background: rgba(244,243,248,0.92);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    padding: 10px 16px; display: flex; gap: 7px;
+    overflow-x: auto; scrollbar-width: none;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .tab-wrap::-webkit-scrollbar { display: none; }
+  .tab {
+    flex-shrink: 0; padding: 7px 17px; border-radius: 99px;
+    border: 0.5px solid var(--border2);
+    font-size: 13px; font-family: 'Noto Sans KR', sans-serif;
+    cursor: pointer; background: var(--surface); color: var(--sub);
+    transition: all 0.18s; font-weight: 400;
+  }
+  .tab.active {
+    background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 500;
+    box-shadow: 0 2px 14px rgba(124,58,255,0.38), 0 0 0 3px rgba(124,58,255,0.1);
+  }
+
+  /* content */
+  .content { padding: 4px 16px; }
+  .section-label { font-size: 10px; font-weight: 500; color: var(--hint); letter-spacing: 0.1em; text-transform: uppercase; margin: 20px 0 8px 4px; }
+
+  /* block */
+  .block {
+    display: flex; gap: 12px; padding: 14px 16px;
+    border-radius: 16px; background: var(--surface);
+    border: 0.5px solid var(--border); margin-bottom: 7px;
+    position: relative; transition: box-shadow 0.2s;
+  }
+  .block.hl {
+    border-color: var(--accent-border);
+    background: linear-gradient(135deg, #fff 55%, rgba(124,58,255,0.04) 100%);
+    box-shadow: var(--accent-glow), inset 0 0 0 0.5px rgba(124,58,255,0.12);
+  }
+  .block.edit-mode { cursor: pointer; }
+  .block.edit-mode:active { opacity: 0.75; }
+
+  .bleft { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 50px; }
+  .btime { font-size: 11px; color: var(--hint); font-weight: 300; white-space: nowrap; text-align: center; }
+  .bline { width: 1px; flex: 1; min-height: 10px; background: var(--border2); }
+  .block.hl .bline { background: linear-gradient(180deg, rgba(124,58,255,0.35), transparent); }
+
+  .bcontent { flex: 1; padding-top: 1px; padding-right: 32px; }
+  .btitle { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 5px; line-height: 1.3; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .block.hl .btitle { color: var(--accent); }
+  .bdetail { font-size: 12px; color: var(--sub); line-height: 1.65; font-weight: 300; }
+
+  .tag { font-size: 10px; padding: 2px 8px; border-radius: 99px; font-weight: 500; letter-spacing: 0.02em; border: 0.5px solid transparent; flex-shrink: 0; }
+  .t-eng  { background: var(--eng-bg);  color: var(--eng-text);  border-color: var(--eng-border); }
+  .t-body { background: var(--body-bg); color: var(--body-text); border-color: var(--body-border); }
+  .t-mind { background: var(--mind-bg); color: var(--mind-text); border-color: var(--mind-border); }
+  .t-phone{ background: var(--phone-bg);color: var(--phone-text);border-color: var(--phone-border);}
+  .t-free { background: var(--free-bg); color: var(--free-text); border-color: var(--free-border); }
+
+  /* edit indicator */
+  .edit-indicator {
+    position: absolute; top: 10px; right: 12px;
+    font-size: 11px; color: var(--accent); opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .edit-mode .edit-indicator { opacity: 0.6; }
+
+  /* check button */
+  .check-btn {
+    position: absolute; top: 50%; right: 14px;
+    transform: translateY(-50%);
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 1.5px solid var(--border2);
+    background: transparent; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.18s; flex-shrink: 0; z-index: 4;
+  }
+  .check-btn svg { width: 13px; height: 13px; opacity: 0; transition: opacity 0.15s; }
+  .block.done .check-btn {
+    background: var(--neon-green); border-color: var(--neon-green);
+    box-shadow: 0 0 8px rgba(0,212,180,0.45);
+  }
+  .block.done .check-btn svg { opacity: 1; }
+  .block.done { opacity: 0.52; }
+  .block.done .btitle { text-decoration: line-through; color: var(--hint); }
+  .block.done.hl { box-shadow: none; border-color: var(--border); }
+  .block.edit-mode .check-btn { display: none; }
+
+  /* delete btn */
+  .del-btn {
+    position: absolute; top: -6px; right: -6px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--danger); color: #fff;
+    border: none; cursor: pointer;
+    font-size: 13px; line-height: 22px; text-align: center;
+    display: none; align-items: center; justify-content: center;
+    box-shadow: 0 2px 6px rgba(229,62,62,0.35);
+    z-index: 5;
+  }
+  .show-del .del-btn { display: flex; }
+
+  /* add block btn */
+  .add-block-btn {
+    width: 100%; padding: 11px;
+    border-radius: 14px;
+    border: 1.5px dashed var(--accent-border);
+    background: var(--accent-bg);
+    color: var(--accent); font-size: 13px;
+    font-family: 'Noto Sans KR', sans-serif;
+    cursor: pointer; margin-bottom: 7px;
+    display: none; font-weight: 500;
+  }
+  .editing .add-block-btn { display: block; }
+
+  /* legend */
+  .legend { margin: 24px 0 8px; padding: 14px 16px; border-radius: 16px; background: var(--surface); border: 0.5px solid var(--border); display: flex; flex-wrap: wrap; gap: 7px; }
+  .legend-title { font-size: 10px; color: var(--hint); letter-spacing: 0.08em; text-transform: uppercase; width: 100%; margin-bottom: 2px; }
+
+  /* modal overlay */
+  .overlay {
+    display: none; position: fixed; inset: 0; z-index: 100;
+    background: rgba(20,16,40,0.45);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    align-items: flex-end; justify-content: center;
+  }
+  .overlay.show { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border-radius: 24px 24px 0 0;
+    width: 100%; max-width: 480px;
+    padding: 24px 20px 40px;
+    box-shadow: 0 -4px 30px rgba(0,0,0,0.12);
+  }
+  .modal-handle {
+    width: 36px; height: 4px; border-radius: 99px;
+    background: var(--border2); margin: 0 auto 20px;
+  }
+  .modal-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 20px; }
+
+  .field { margin-bottom: 16px; }
+  .field label { font-size: 11px; color: var(--hint); letter-spacing: 0.08em; text-transform: uppercase; display: block; margin-bottom: 6px; }
+  .field input, .field textarea, .field select {
+    width: 100%; padding: 11px 14px;
+    border-radius: 12px; border: 0.5px solid var(--border2);
+    background: var(--bg); color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif; font-size: 14px;
+    outline: none; transition: border-color 0.15s;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--accent); }
+  .field textarea { resize: none; height: 80px; line-height: 1.6; }
+
+  .hl-toggle {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 14px; border-radius: 12px;
+    border: 0.5px solid var(--border2); background: var(--bg);
+    cursor: pointer; margin-bottom: 16px;
+  }
+  .hl-toggle input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+  .hl-toggle span { font-size: 14px; color: var(--sub); }
+
+  .modal-btns { display: flex; gap: 10px; margin-top: 8px; }
+  .btn-save {
+    flex: 1; padding: 13px; border-radius: 14px;
+    background: var(--accent); color: #fff;
+    border: none; font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px; font-weight: 500; cursor: pointer;
+    box-shadow: 0 2px 12px rgba(124,58,255,0.3);
+  }
+  .btn-cancel {
+    padding: 13px 20px; border-radius: 14px;
+    background: var(--bg); color: var(--sub);
+    border: 0.5px solid var(--border2);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-row">
+    <div class="header-left">
+      <div class="header-label">나의 하루 루틴</div>
+      <div class="header-title" id="day-title">월요일</div>
+    </div>
+    <div class="header-right">
+      <button class="edit-toggle" id="edit-toggle" onclick="toggleEdit()">편집</button>
+      <div class="neon-pip"></div>
+    </div>
+  </div>
+</header>
+
+<div class="tab-wrap" id="tabs"></div>
+<div class="content" id="content"></div>
+
+<!-- edit modal -->
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title">블록 편집</div>
+    <div class="field">
+      <label>시간</label>
+      <input type="text" id="f-time" placeholder="예: 07:20, 퇴근 후, 아침">
+    </div>
+    <div class="field">
+      <label>제목</label>
+      <input type="text" id="f-title" placeholder="블록 제목">
+    </div>
+    <div class="field">
+      <label>설명</label>
+      <textarea id="f-detail" placeholder="세부 설명"></textarea>
+    </div>
+    <div class="field">
+      <label>태그</label>
+      <select id="f-tag">
+        <option value="eng">영어</option>
+        <option value="body">몸</option>
+        <option value="mind">마음</option>
+        <option value="phone">폰 주의</option>
+        <option value="free">자유</option>
+      </select>
+    </div>
+    <label class="hl-toggle">
+      <input type="checkbox" id="f-hl">
+      <span>강조 블록으로 표시 (보라색)</span>
+    </label>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">취소</button>
+      <button class="btn-save" onclick="saveBlock()">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'my_routine_v1';
+const tl = {eng:'영어',body:'몸',mind:'마음',phone:'폰 주의',free:'자유'};
+
+const days = [
+  {id:'mon',label:'월',full:'월요일'},
+  {id:'tue',label:'화',full:'화요일 · 폴댄스'},
+  {id:'wed',label:'수',full:'수요일'},
+  {id:'thu',label:'목',full:'목요일 · 폴+스트레칭'},
+  {id:'fri',label:'금',full:'금요일 · 수영'},
+  {id:'sat',label:'토',full:'토요일 · 집중의 밤'},
+  {id:'sun',label:'일',full:'일요일 · 리셋'},
+];
+
+const defaultData = {
+  mon:[
+    {label:'아침 · 출근',blocks:[
+      {time:'06:40',title:'기상 + 스트레칭',detail:'일어나자마자 바닥에서 5분. 평소 하던 루틴으로.',tag:'body'},
+      {time:'06:50',title:'준비 (집중)',detail:'씻고 챙기는 시간. 아무것도 끼워 넣지 않기.',tag:'free'},
+      {time:'07:20',title:'걷는 구간 — AI 튜터',detail:'AI 튜터 전화 받기 + 발목 밴드 착용. 어제 메모한 표현 1개 써먹기.',tag:'eng',h:true},
+      {time:'07:35',title:'지하철 — 단어 앱',detail:'40개 이하. 많이보다 기억하는 게 목표.',tag:'eng'},
+    ]},
+    {label:'저녁',blocks:[
+      {time:'18:00',title:'퇴근 — 단어 복습',detail:'오전 단어 중 기억 안 나는 것 위주. 발목 밴드.',tag:'eng'},
+      {time:'19:00',title:'저녁 식사',detail:'폰 뒤집어두기. 밥 먹을 때만큼은 화면 없이.',tag:'free'},
+      {time:'19:30',title:'자유 시간',detail:'보고 싶은 거 봐도 됨. 시작 전에 끝낼 시간 정해두기.',tag:'free'},
+      {time:'21:00',title:'독서 or 블로그',detail:'30~40분. 폰은 손에서 내려두기.',tag:'mind'},
+      {time:'22:00',title:'영어 단어 복습',detail:'오늘 틀린 것 10분. 내일 튜터 때 쓸 표현 1개 메모.',tag:'eng',h:true},
+      {time:'00:30',title:'취침 전 스트레칭',detail:'자세 교정 루틴 5~7분. 폰 내려놓고 눕기.',tag:'body',h:true},
+    ]},
+  ],
+  tue:[
+    {label:'아침 · 출근',blocks:[
+      {time:'06:40',title:'기상 + 스트레칭',detail:'일어나자마자 바닥에서 5분. 평소 하던 루틴으로.',tag:'body'},
+      {time:'06:50',title:'준비 (집중)',detail:'씻고 챙기는 시간. 아무것도 끼워 넣지 않기.',tag:'free'},
+      {time:'07:20',title:'걷는 구간 — AI 튜터',detail:'AI 튜터 전화 받기 + 발목 밴드 착용. 어제 메모한 표현 1개 써먹기.',tag:'eng',h:true},
+      {time:'07:35',title:'지하철 — 단어 앱',detail:'40개 이하.',tag:'eng'},
+    ]},
+    {label:'저녁 — 폴댄스',blocks:[
+      {time:'18:00',title:'퇴근 — 단어 복습 + 자유',detail:'운동 전이라 저녁 식사는 아직. 간식만.',tag:'eng'},
+      {time:'19:00',title:'가벼운 간식만',detail:'바나나·요거트 정도. 인버트 자세 대비.',tag:'free'},
+      {time:'20:00',title:'학원 이동',detail:'도보 10분. 의식 포인트 하나 정하면서 걷기. 예: "오늘은 발끝 긴장".',tag:'mind',h:true},
+      {time:'20:10',title:'폴댄스 수업 1시간',detail:'의식 포인트 하나만 붙들고.',tag:'body',h:true},
+      {time:'21:10',title:'저녁 식사',detail:'운동 끝난 후 간단하게. 단백질 위주.',tag:'free'},
+      {time:'22:00',title:'영어 복습 10분',detail:'오늘 AI 튜터 표현 3개 메모. 지금 바로.',tag:'eng'},
+      {time:'00:30',title:'취침 전 스트레칭',detail:'5분. 폰 내려놓고 눕기.',tag:'body'},
+    ]},
+  ],
+  wed:[
+    {label:'아침 · 출근',blocks:[
+      {time:'06:40',title:'기상 + 스트레칭',detail:'일어나자마자 바닥에서 5분. 평소 하던 루틴으로.',tag:'body'},
+      {time:'06:50',title:'준비 (집중)',detail:'씻고 챙기는 시간.',tag:'free'},
+      {time:'07:20',title:'걷는 구간 — AI 튜터',detail:'AI 튜터 전화 받기 + 발목 밴드 착용.',tag:'eng',h:true},
+      {time:'07:35',title:'지하철 — 단어 앱',detail:'40개 이하.',tag:'eng'},
+    ]},
+    {label:'저녁',blocks:[
+      {time:'18:00',title:'퇴근 — 단어 복습',detail:'걷는 구간 발목 밴드. 오전 단어 복습.',tag:'eng'},
+      {time:'19:00',title:'저녁 식사',detail:'폰 뒤집어두기.',tag:'free'},
+      {time:'19:30',title:'화상 영어 수업',detail:'수업 끝나고 자리 뜨기 전 표현 3개 바로 메모.',tag:'eng',h:true},
+      {time:'21:00',title:'독서 or 블로그',detail:'30~40분.',tag:'mind'},
+      {time:'00:30',title:'취침 전 스트레칭',detail:'5~7분. 폰 내려놓기.',tag:'body'},
+    ]},
+  ],
+  thu:[
+    {label:'아침 · 출근',blocks:[
+      {time:'06:40',title:'기상 + 스트레칭',detail:'일어나자마자 바닥에서 5분. 평소 하던 루틴으로.',tag:'body'},
+      {time:'06:50',title:'준비 (집중)',detail:'씻고 챙기는 시간.',tag:'free'},
+      {time:'07:20',title:'걷는 구간 — AI 튜터',detail:'AI 튜터 전화 받기 + 발목 밴드 착용.',tag:'eng',h:true},
+      {time:'07:35',title:'지하철 — 단어 앱',detail:'40개 이하.',tag:'eng'},
+    ]},
+    {label:'저녁 — 폴 + 스트레칭',blocks:[
+      {time:'18:00',title:'퇴근 — 단어 복습 + 자유',detail:'운동 전이라 저녁 식사는 아직. 간식만.',tag:'eng'},
+      {time:'19:00',title:'가벼운 간식만',detail:'바나나·요거트 정도.',tag:'free'},
+      {time:'20:00',title:'학원 이동',detail:'도보 10분. 화요일과 다른 의식 포인트 정하기.',tag:'mind',h:true},
+      {time:'20:10',title:'폴댄스 수업 1시간',detail:'의식 포인트 하나 붙들고. 매주 다른 포인트로 쌓여감.',tag:'body',h:true},
+      {time:'21:10',title:'휴식 및 준비',detail:'다음 수업 전 10분 회복.',tag:'free'},
+      {time:'21:20',title:'스트레칭 수업 50분',detail:'폴 이후라 몸이 풀려 있는 상태. 더 깊게 들어갈 수 있음.',tag:'body',h:true},
+      {time:'22:10',title:'저녁 식사',detail:'모든 운동 종료 후 간단하게. 단백질 위주.',tag:'free'},
+      {time:'00:30',title:'취침 전',detail:'폰 일찍 내려두기. 오늘 특히 피곤함.',tag:'phone'},
+    ]},
+  ],
+  fri:[
+    {label:'아침 · 출근',blocks:[
+      {time:'06:40',title:'기상 + 스트레칭',detail:'일어나자마자 바닥에서 5분. 평소 하던 루틴으로.',tag:'body'},
+      {time:'06:50',title:'준비 (집중)',detail:'씻고 챙기는 시간.',tag:'free'},
+      {time:'07:20',title:'걷는 구간 — AI 튜터',detail:'AI 튜터 전화 받기 + 발목 밴드 착용.',tag:'eng',h:true},
+      {time:'07:35',title:'지하철 — 단어 앱',detail:'40개 이하.',tag:'eng'},
+    ]},
+    {label:'저녁 — 수영',blocks:[
+      {time:'18:00',title:'수영 (고정)',detail:'스트로크 하나하나 의식하면서.',tag:'body',h:true},
+      {time:'19:00',title:'저녁 식사',detail:'수영 후 식사. 단백질 챙기기.',tag:'free'},
+      {time:'20:00',title:'화상 영어 or 자유',detail:'수업 있으면 표현 3개 메모 필수.',tag:'eng'},
+      {time:'21:30',title:'이번 주 되돌아보기',detail:'폴 의식 포인트 몇 번 지켰나. 5분.',tag:'mind',h:true},
+      {time:'22:00~',title:'집중 시간 시작',detail:'주말 전날 밤. 집중력이 올라오는 타이밍. 블로그·영어 정리·독서 중 하나.',tag:'mind',h:true},
+      {time:'01:00',title:'취침 전 스트레칭',detail:'주말 전 몸 풀기.',tag:'body'},
+    ]},
+  ],
+  sat:[
+    {label:'오전 — 수면 보충',blocks:[
+      {time:'~11:00',title:'늦잠 (수면 보충)',detail:'평일 피로 해소 최우선. 알람 없이 자연 기상.',tag:'free'},
+      {time:'11:00',title:'기상 + 스트레칭',detail:'여유롭게. 평소 하던 루틴으로.',tag:'body'},
+    ]},
+    {label:'낮',blocks:[
+      {time:'11:30',title:'브런치',detail:'천천히. 오늘은 서두르지 않기.',tag:'free'},
+      {time:'13:00',title:'자유 시간',detail:'하고 싶은 거. 나가도 좋고 쉬어도 좋음.',tag:'free'},
+    ]},
+    {label:'밤 — 집중 시간',blocks:[
+      {time:'22:00~',title:'집중 독서 or 블로그',detail:'토요일 밤은 집중력이 높은 타이밍. 한 주치 블로그 쓰거나 깊은 독서.',tag:'mind',h:true},
+      {time:'23:30',title:'영어 이번 주 복습',detail:'메모해둔 표현 전체 다시 보기. 틀린 단어 재복습.',tag:'eng',h:true},
+      {time:'01:00',title:'취침 전 스트레칭',detail:'5~7분. 폰 내려놓기.',tag:'body'},
+    ]},
+  ],
+  sun:[
+    {label:'오전 — 늦잠',blocks:[
+      {time:'자유 기상',title:'천천히 시작',detail:'알람 없이. 완전히 쉬는 아침.',tag:'free'},
+    ]},
+    {label:'오후',blocks:[
+      {time:'오후',title:'다음 주 폴 의식 포인트',detail:'이번 주 화·목에서 뭘 의식했나. 5분.',tag:'mind',h:true},
+      {time:'오후',title:'자유 시간',detail:'부담 없이. 루틴 최소화.',tag:'free'},
+    ]},
+    {label:'밤',blocks:[
+      {time:'밤',title:'다음 주 가볍게 준비',detail:'내일 AI 튜터 때 쓸 표현 1개만 메모.',tag:'eng'},
+      {time:'00:30',title:'취침 전 스트레칭',detail:'한 주 마무리. 5~7분.',tag:'body'},
+    ]},
+  ],
+};
+
+// load or init
+let data = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || JSON.parse(JSON.stringify(defaultData));
+
+// done state — resets daily
+const DONE_KEY = 'my_routine_done_v1';
+const TODAY_KEY = 'my_routine_done_date';
+let doneState = {};
+const todayStr = new Date().toDateString();
+if (localStorage.getItem(TODAY_KEY) !== todayStr) {
+  localStorage.removeItem(DONE_KEY);
+  localStorage.setItem(TODAY_KEY, todayStr);
+}
+doneState = JSON.parse(localStorage.getItem(DONE_KEY) || '{}');
+
+function saveDone() { localStorage.setItem(DONE_KEY, JSON.stringify(doneState)); }
+
+function toggleDone(e, dayId, si, bi) {
+  e.stopPropagation();
+  const key = `${dayId}-${si}-${bi}`;
+  doneState[key] = !doneState[key];
+  saveDone();
+  render();
+}
+
+let active = 'mon';
+let editMode = false;
+let editTarget = null;
+
+function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+
+function toggleEdit() {
+  editMode = !editMode;
+  const btn = document.getElementById('edit-toggle');
+  btn.textContent = editMode ? '완료' : '편집';
+  btn.classList.toggle('on', editMode);
+  render();
+}
+
+function render() {
+  document.getElementById('tabs').innerHTML = days.map(d =>
+    `<button class="tab ${d.id===active?'active':''}" onclick="pick('${d.id}')">${d.label}</button>`
+  ).join('');
+  document.getElementById('day-title').textContent = days.find(d=>d.id===active).full;
+
+  const sections = data[active];
+  document.getElementById('content').innerHTML =
+    sections.map((sec, si) =>
+      `<div class="section-label">${sec.label}</div>` +
+      sec.blocks.map((b, bi, arr) => {
+        const doneKey = `${active}-${si}-${bi}`;
+        const isDone = doneState[doneKey];
+        return `<div class="block ${b.h?'hl':''} ${editMode?'edit-mode show-del':''} ${isDone?'done':''}" onclick="${editMode?`openEdit('${active}',${si},${bi})`:''}">
+          <button class="del-btn" onclick="delBlock(event,'${active}',${si},${bi})">×</button>
+          <div class="bleft">
+            <div class="btime">${b.time}</div>
+            ${bi<arr.length-1?'<div class="bline"></div>':''}
+          </div>
+          <div class="bcontent">
+            <div class="btitle">${b.title}<span class="tag t-${b.tag}">${tl[b.tag]}</span></div>
+            <div class="bdetail">${b.detail}</div>
+          </div>
+          <button class="check-btn" onclick="toggleDone(event,'${active}',${si},${bi})">
+            <svg viewBox="0 0 13 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M1 4.5L4.5 8.5L12 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          ${editMode?'<div class="edit-indicator">편집 ›</div>':''}
+        </div>`;
+      }).join('') +
+      (editMode ? `<button class="add-block-btn" onclick="openAdd('${active}',${si})">+ 블록 추가</button>` : '')
+    ).join('') +
+    `<div class="legend">
+      <div class="legend-title">태그 안내</div>
+      <span class="tag t-eng">영어</span>
+      <span class="tag t-body">몸</span>
+      <span class="tag t-mind">마음</span>
+      <span class="tag t-phone">폰 주의</span>
+      <span class="tag t-free">자유</span>
+    </div>`;
+
+  if (editMode) {
+    document.getElementById('content').classList.add('editing');
+  } else {
+    document.getElementById('content').classList.remove('editing');
+  }
+}
+
+function openEdit(dayId, si, bi) {
+  const b = data[dayId][si].blocks[bi];
+  editTarget = {dayId, si, bi, isNew: false};
+  document.getElementById('modal-title').textContent = '블록 편집';
+  document.getElementById('f-time').value = b.time;
+  document.getElementById('f-title').value = b.title;
+  document.getElementById('f-detail').value = b.detail;
+  document.getElementById('f-tag').value = b.tag;
+  document.getElementById('f-hl').checked = !!b.h;
+  document.getElementById('overlay').classList.add('show');
+}
+
+function openAdd(dayId, si) {
+  editTarget = {dayId, si, bi: -1, isNew: true};
+  document.getElementById('modal-title').textContent = '새 블록 추가';
+  document.getElementById('f-time').value = '';
+  document.getElementById('f-title').value = '';
+  document.getElementById('f-detail').value = '';
+  document.getElementById('f-tag').value = 'free';
+  document.getElementById('f-hl').checked = false;
+  document.getElementById('overlay').classList.add('show');
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('overlay')) {
+    document.getElementById('overlay').classList.remove('show');
+  }
+}
+
+function saveBlock() {
+  const b = {
+    time: document.getElementById('f-time').value.trim() || '—',
+    title: document.getElementById('f-title').value.trim() || '제목 없음',
+    detail: document.getElementById('f-detail').value.trim(),
+    tag: document.getElementById('f-tag').value,
+    h: document.getElementById('f-hl').checked,
+  };
+  const {dayId, si, bi, isNew} = editTarget;
+  if (isNew) {
+    data[dayId][si].blocks.push(b);
+  } else {
+    data[dayId][si].blocks[bi] = b;
+  }
+  save();
+  closeModal();
+  render();
+}
+
+function delBlock(e, dayId, si, bi) {
+  e.stopPropagation();
+  if (confirm('이 블록을 삭제할까요?')) {
+    data[dayId][si].blocks.splice(bi, 1);
+    save();
+    render();
+  }
+}
+
+function pick(id) { active=id; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+// auto-select today
+const map=['sun','mon','tue','wed','thu','fri','sat'];
+const today=map[new Date().getDay()];
+if(data[today]) active=today;
+render();
+
+// Register Service Worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js');
+}
+</script>
+</body>
+</html>
